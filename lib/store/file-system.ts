@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
+import { devtools, persist } from 'zustand/middleware';
 
 export interface FileNode {
   id: string;
@@ -100,7 +100,8 @@ export default function App() {
 ];
 
 export const useFileSystem = create<FileSystemState>()(
-  devtools((set, get) => ({
+  devtools(
+    persist((set, get) => ({
     files: createDefaultFiles(),
     currentFileId: 'file-1',
     openFiles: ['file-1'],
@@ -211,6 +212,13 @@ export const useFileSystem = create<FileSystemState>()(
       const { files } = get();
       return files.filter((f) => f.parentId === parentId);
     },
+  }), {
+    name: 'file-system-storage',
+    partialize: (state) => ({
+      files: state.files,
+      currentFileId: state.currentFileId,
+      openFiles: state.openFiles,
+    }),
   }))
 );
 

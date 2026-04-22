@@ -171,7 +171,7 @@ export function IDELayout() {
           )}
 
           {/* Center - Editor */}
-          <ResizablePanel defaultSize={leftPanel && rightPanel ? 40 : leftPanel || rightPanel ? 60 : 100}>
+          <ResizablePanel defaultSize={leftPanel && rightPanel ? 55 : leftPanel || rightPanel ? 80 : 100} minSize={30}>
             <ResizablePanelGroup direction="vertical">
               {/* Editor Area */}
               <ResizablePanel defaultSize={bottomPanel ? 70 : 100}>
