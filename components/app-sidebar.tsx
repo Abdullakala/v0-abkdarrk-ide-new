@@ -46,6 +46,7 @@ import {
   SidebarProvider,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { SettingsIntegrations7 } from "@/components/settings-integrations7";
 
 type SidebarModule = {
   id: string;
@@ -139,11 +140,15 @@ function Tree({ item }: { item: TreeItem }) {
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   activeModule: string;
   onModuleChange: (moduleId: string) => void;
+  onSettingsClick?: () => void;
+  isSettingsActive?: boolean;
 }
 
 export function AppSidebar({
   activeModule,
   onModuleChange,
+  onSettingsClick,
+  isSettingsActive,
   ...props
 }: AppSidebarProps) {
   return (
@@ -202,6 +207,8 @@ export function AppSidebar({
                 hidden: false,
               }}
               className="px-2.5 md:px-2"
+              isActive={isSettingsActive}
+              onClick={onSettingsClick}
             >
               <Settings />
               <span>Settings</span>
@@ -340,9 +347,11 @@ export function ApplicationShell9() {
   const [activeModule, setActiveModule] = React.useState("explorer");
   const [isChatOpen, setIsChatOpen] = React.useState(false);
   const [mobileDrawer, setMobileDrawer] = React.useState<MobileDrawer>(null);
+  const [activeView, setActiveView] = React.useState<"main" | "integrations">("main");
 
   const handleModuleChange = (moduleId: string) => {
     setActiveModule(moduleId);
+    setActiveView("main");
   };
 
   const renderSidebar = () => {
@@ -370,6 +379,8 @@ export function ApplicationShell9() {
       <AppSidebar
         activeModule={activeModule}
         onModuleChange={handleModuleChange}
+        onSettingsClick={() => setActiveView(activeView === "integrations" ? "main" : "integrations")}
+        isSettingsActive={activeView === "integrations"}
         className="hidden md:flex"
       />
 
@@ -635,10 +646,13 @@ export function ApplicationShell9() {
         </header>
 
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          {renderSidebar()}
+          {activeView !== "integrations" && renderSidebar()}
 
           <SidebarInset className="min-h-0 flex-col overflow-hidden">
             <div className="flex flex-1 overflow-hidden">
+              {activeView === "integrations" ? (
+                <SettingsIntegrations7 />
+              ) : (
               <div
                 className={cn(
                   "flex flex-1 items-center justify-center bg-muted/30",
@@ -666,8 +680,9 @@ export function ApplicationShell9() {
                   <Logo className="size-16 opacity-30" />
                 )}
               </div>
+              )}
 
-              {isChatOpen && (
+              {isChatOpen && activeView !== "integrations" && (
                 <div className="flex w-[400px] shrink-0 flex-col border-l">
                   <div className="flex h-10 items-center justify-between border-b px-4">
                     <div className="flex items-center gap-2">
