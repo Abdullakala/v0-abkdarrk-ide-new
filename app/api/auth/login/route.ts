@@ -1,6 +1,11 @@
 import { neon } from '@neondatabase/serverless';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { cookies } from 'next/headers';
+import { loginSchema, validateSchema } from '@/lib/schemas';
+import { createSuccessResponse, createErrorResponse } from '@/lib/api-handler';
+import { AuthenticationError } from '@/lib/errors';
+import { logger } from '@/lib/logger';
+import { rateLimiter } from '@/lib/rate-limiter';
 
 // Simple password hashing (in production, use bcrypt)
 async function hashPassword(password: string): Promise<string> {
@@ -11,23 +16,15 @@ async function hashPassword(password: string): Promise<string> {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-function generateToken(): string {
-  const array = new Uint8Array(32);
-  crypto.getRandomValues(array);
-  return Array.from(array).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
 export async function POST(request: NextRequest) {
+  const ipAddress = request.headers.get('x-forwarded-for') || 'unknown';
+  
   try {
-    const { email, password } = await request.json();
+    // Rate limiting
+    rateLimiter.checkLimit(ipAddress, '/api/auth/login', 5, 15 * 60 * 1000);
 
-    // Validation
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: 'Email and password are required' },
-        { status: 400 }
-      );
-    }
+    const body = await request.json();
+    const { email, password } = validateSchema(loginSchema, body);
 
     const sql = neon(process.env.DATABASE_URL!);
 
@@ -39,55 +36,43 @@ export async function POST(request: NextRequest) {
     `;
 
     if (users.length === 0) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      );
+      logger.warn('Login attempt with non-existent email', { email, ip: ipAddress });
+      throw new AuthenticationError('Invalid email or password');
     }
 
     const user = users[0];
 
-    // Check if user is active
     if (user.status !== 'active') {
-      return NextResponse.json(
-        { error: 'Account is not active' },
-        { status: 403 }
-      );
+      logger.warn('Login attempt with inactive account', { userId: user.id, ip: ipAddress });
+      throw new AuthenticationError('Account is not active');
     }
 
     // Verify password
     const passwordHash = await hashPassword(password);
     if (passwordHash !== user.password_hash) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      );
+      logger.warn('Login attempt with invalid password', { userId: user.id, ip: ipAddress });
+      throw new AuthenticationError('Invalid email or password');
     }
 
     // Generate session token
-    const token = generateToken();
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
-
-    // Get client info
-    const ipAddress = request.headers.get('x-forwarded-for') || 'unknown';
-    const userAgent = request.headers.get('user-agent') || 'unknown';
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(32)))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
     // Create session
     await sql`
       INSERT INTO sessions (user_id, token, expires_at, ip_address, user_agent)
-      VALUES (${user.id}, ${token}, ${expiresAt.toISOString()}, ${ipAddress}, ${userAgent})
+      VALUES (${user.id}, ${token}, ${expiresAt.toISOString()}, ${ipAddress}, ${request.headers.get('user-agent') || 'unknown'})
     `;
 
     // Update last login
-    await sql`
-      UPDATE users SET last_login_at = NOW() WHERE id = ${user.id}
-    `;
+    await sql`UPDATE users SET last_login_at = NOW() WHERE id = ${user.id}`;
 
     // Get user settings
     const settings = await sql`
       SELECT theme, language, editor_settings, notification_settings
-      FROM user_settings
-      WHERE user_id = ${user.id}
+      FROM user_settings WHERE user_id = ${user.id}
     `;
 
     // Set cookie
@@ -100,8 +85,9 @@ export async function POST(request: NextRequest) {
       path: '/',
     });
 
-    return NextResponse.json({
-      success: true,
+    logger.info('User login successful', { userId: user.id, email });
+
+    return createSuccessResponse({
       user: {
         id: user.id,
         email: user.email,
@@ -114,10 +100,12 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Login error:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    logger.error('Login error', error, { ip: ipAddress });
+    
+    if (error instanceof AuthenticationError) {
+      return createErrorResponse(error);
+    }
+    
+    return createErrorResponse('Internal server error', 500);
   }
 }
