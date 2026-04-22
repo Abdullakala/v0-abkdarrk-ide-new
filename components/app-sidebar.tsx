@@ -2,6 +2,7 @@
 
 import {
   ChevronRight,
+  Code,
   File,
   Folder,
   GitBranch,
@@ -52,6 +53,7 @@ import { cn } from "@/lib/utils";
 import { SettingsIntegrations7 } from "@/components/settings-integrations7";
 import { useTheme } from "next-themes";
 import { useLanguage } from "@/components/language-provider";
+import { IDELayout } from "@/components/editor/ide-layout";
 
 type SidebarModule = {
   id: string;
@@ -60,6 +62,7 @@ type SidebarModule = {
 };
 
 const sidebarModules: SidebarModule[] = [
+  { id: "editor", label: "Editor", icon: Code },
   { id: "search", label: "Search", icon: Search },
   { id: "explorer", label: "Explorer", icon: File },
   { id: "git", label: "Source Control", icon: GitBranch },
@@ -373,7 +376,7 @@ function GitSidebar() {
 type MobileDrawer = "search" | "explorer" | "git" | "chat" | null;
 
 export function ApplicationShell9() {
-  const [activeModule, setActiveModule] = React.useState("explorer");
+  const [activeModule, setActiveModule] = React.useState("editor");
   const [isChatOpen, setIsChatOpen] = React.useState(false);
   const [mobileDrawer, setMobileDrawer] = React.useState<MobileDrawer>(null);
   const [activeView, setActiveView] = React.useState<"main" | "integrations">("main");
@@ -386,6 +389,9 @@ export function ApplicationShell9() {
   };
 
   const renderSidebar = () => {
+    if (activeModule === "editor") {
+      return null;
+    }
     switch (activeModule) {
       case "search":
         return <SearchSidebar />;
@@ -712,11 +718,13 @@ export function ApplicationShell9() {
         </header>
 
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          {activeView !== "integrations" && renderSidebar()}
+          {activeView !== "integrations" && activeModule !== "editor" && renderSidebar()}
 
           <SidebarInset className="min-h-0 flex-col overflow-hidden">
             <div className="flex flex-1 overflow-hidden">
-              {activeView === "integrations" ? (
+              {activeModule === "editor" ? (
+                <IDELayout />
+              ) : activeView === "integrations" ? (
                 <SettingsIntegrations7 />
               ) : (
               <div
