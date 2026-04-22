@@ -6,12 +6,15 @@ import {
   Folder,
   GitBranch,
   History,
+  Languages,
   MessageSquare,
+  Moon,
   PanelRight,
   Play,
   Plus,
   Search,
   Settings,
+  Sun,
   User,
 } from "lucide-react";
 import * as React from "react";
@@ -47,6 +50,8 @@ import {
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { SettingsIntegrations7 } from "@/components/settings-integrations7";
+import { useTheme } from "next-themes";
+import { useLanguage } from "@/components/language-provider";
 
 type SidebarModule = {
   id: string;
@@ -151,6 +156,15 @@ export function AppSidebar({
   isSettingsActive,
   ...props
 }: AppSidebarProps) {
+  const { theme, setTheme } = useTheme();
+  const { t, language, setLanguage } = useLanguage();
+
+  const moduleLabels: Record<string, string> = {
+    search: t("sidebar.search"),
+    explorer: t("sidebar.explorer"),
+    git: t("sidebar.sourceControl"),
+  };
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -167,7 +181,7 @@ export function AppSidebar({
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">Shadcnblocks</span>
-                  <span className="truncate text-xs">my-project</span>
+                  <span className="truncate text-xs">{t("header.project")}</span>
                 </div>
               </a>
             </SidebarMenuButton>
@@ -182,7 +196,7 @@ export function AppSidebar({
                 <SidebarMenuItem key={module.id}>
                   <SidebarMenuButton
                     tooltip={{
-                      children: module.label,
+                      children: moduleLabels[module.id] ?? module.label,
                       hidden: false,
                     }}
                     onClick={() => onModuleChange(module.id)}
@@ -190,7 +204,7 @@ export function AppSidebar({
                     className="px-2.5 md:px-2"
                   >
                     <module.icon />
-                    <span>{module.label}</span>
+                    <span>{moduleLabels[module.id] ?? module.label}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -202,28 +216,43 @@ export function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip={{
-                children: "Settings",
-                hidden: false,
-              }}
+              tooltip={{ children: t("sidebar.settings"), hidden: false }}
               className="px-2.5 md:px-2"
               isActive={isSettingsActive}
               onClick={onSettingsClick}
             >
               <Settings />
-              <span>Settings</span>
+              <span>{t("sidebar.settings")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip={{
-                children: "Profile",
-                hidden: false,
-              }}
+              tooltip={{ children: t("theme.toggle"), hidden: false }}
+              className="px-2.5 md:px-2"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              <Sun className="rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              <span>{t("theme.toggle")}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip={{ children: t("lang.toggle"), hidden: false }}
+              className="px-2.5 md:px-2"
+              onClick={() => setLanguage(language === "en" ? "ar" : "en")}
+            >
+              <Languages />
+              <span>{t("lang.toggle")}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip={{ children: t("sidebar.profile"), hidden: false }}
               className="px-2.5 md:px-2"
             >
               <User />
-              <span>Profile</span>
+              <span>{t("sidebar.profile")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -348,6 +377,8 @@ export function ApplicationShell9() {
   const [isChatOpen, setIsChatOpen] = React.useState(false);
   const [mobileDrawer, setMobileDrawer] = React.useState<MobileDrawer>(null);
   const [activeView, setActiveView] = React.useState<"main" | "integrations">("main");
+  const { theme, setTheme } = useTheme();
+  const { t, language, setLanguage } = useLanguage();
 
   const handleModuleChange = (moduleId: string) => {
     setActiveModule(moduleId);
@@ -621,18 +652,38 @@ export function ApplicationShell9() {
           <nav className="flex items-center gap-1 text-sm">
             <span className="font-medium">Shadcnblocks</span>
             <ChevronRight className="size-4 text-muted-foreground" />
-            <span className="text-muted-foreground">my-project</span>
+            <span className="text-muted-foreground">{t("header.project")}</span>
           </nav>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" className="h-8 gap-1.5">
               <Play className="size-4" />
-              <span>Preview</span>
+              <span>{t("header.preview")}</span>
             </Button>
             <Button variant="ghost" size="icon" className="size-8">
               <Plus className="size-4" />
             </Button>
             <Button variant="ghost" size="icon" className="size-8">
               <History className="size-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              onClick={() => setLanguage(language === "en" ? "ar" : "en")}
+              title={t("lang.toggle")}
+            >
+              <Languages className="size-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              title={t("theme.toggle")}
+            >
+              <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              <span className="sr-only">{t("theme.toggle")}</span>
             </Button>
             <Button
               variant="ghost"
@@ -662,10 +713,9 @@ export function ApplicationShell9() {
                   <div className="flex flex-col items-center gap-4 text-center">
                     <Logo className="size-16 opacity-30" />
                     <div className="space-y-2">
-                      <h3 className="text-lg font-medium">Start building</h3>
+                      <h3 className="text-lg font-medium">{t("header.startBuilding")}</h3>
                       <p className="max-w-sm text-sm text-muted-foreground">
-                        Describe what you want to create and let AI help you
-                        build it
+                        {t("header.startBuildingDesc")}
                       </p>
                     </div>
                     <Button
@@ -673,7 +723,7 @@ export function ApplicationShell9() {
                       className="gap-2"
                     >
                       <MessageSquare className="size-4" />
-                      Open Chat
+                      {t("header.openChat")}
                     </Button>
                   </div>
                 ) : (
@@ -687,7 +737,7 @@ export function ApplicationShell9() {
                   <div className="flex h-10 items-center justify-between border-b px-4">
                     <div className="flex items-center gap-2">
                       <MessageSquare className="size-4" />
-                      <span className="text-sm font-medium">Chat</span>
+                      <span className="text-sm font-medium">{t("chat.title")}</span>
                     </div>
                   </div>
                   <ScrollArea className="flex-1 p-4">
@@ -702,16 +752,16 @@ export function ApplicationShell9() {
                   <div className="border-t p-3">
                     <div className="rounded-lg border bg-background">
                       <textarea
-                        placeholder="Describe what you want to build..."
+                        placeholder={t("chat.placeholder")}
                         rows={3}
                         className="w-full resize-none bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
                       />
                       <div className="flex items-center justify-between border-t px-3 py-2">
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>Press Enter to send</span>
+                          <span>{t("chat.pressEnter")}</span>
                         </div>
                         <Button size="sm" className="h-7 gap-1.5 px-3">
-                          <span>Send</span>
+                          <span>{t("chat.send")}</span>
                           <ChevronRight className="size-3" />
                         </Button>
                       </div>
