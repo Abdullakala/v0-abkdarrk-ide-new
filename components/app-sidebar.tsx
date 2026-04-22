@@ -101,9 +101,9 @@ const fileTreeData: TreeItem[] = [
 function Logo({ className }: { className?: string }) {
   return (
     <img
-      src="https://deifkwefumgah.cloudfront.net/shadcnblocks/block/logos/shadcnblocks-logo.svg"
-      alt="Logo"
-      className={cn("size-5 dark:invert", className)}
+      src="/logo.png"
+      alt="Abkdarrk-IDE"
+      className={cn("size-5", className)}
     />
   );
 }
@@ -175,15 +175,15 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild className="md:h-8 md:p-0">
               <a href="#">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-sm bg-primary">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-sm overflow-hidden">
                   <img
-                    src="https://deifkwefumgah.cloudfront.net/shadcnblocks/block/logos/shadcnblocks-logo.svg"
-                    alt="Shadcnblocks"
-                    className="size-5 invert dark:invert-0"
+                    src="/logo.png"
+                    alt="Abkdarrk-IDE"
+                    className="size-8 object-cover"
                   />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">Shadcnblocks</span>
+                  <span className="truncate font-medium">Abkdarrk-IDE</span>
                   <span className="truncate text-xs">{t("header.project")}</span>
                 </div>
               </a>
@@ -670,8 +670,9 @@ export function ApplicationShell9() {
 
       <div className="hidden min-w-0 flex-1 flex-col overflow-hidden md:flex">
         <header className="flex h-12 shrink-0 items-center justify-between border-b bg-background px-4">
-          <nav className="flex items-center gap-1 text-sm">
-            <span className="font-medium">Shadcnblocks</span>
+          <nav className="flex items-center gap-2 text-sm">
+            <img src="/logo.png" alt="Abkdarrk-IDE" className="size-6" />
+            <span className="font-medium text-cyan-500">Abkdarrk-IDE</span>
             <ChevronRight className="size-4 text-muted-foreground" />
             <span className="text-muted-foreground">{t("header.project")}</span>
           </nav>

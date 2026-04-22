@@ -1,6 +1,7 @@
 {
-  "name": "my-project",
-  "version": "0.1.0",
+  "name": "abkdarrk-ide",
+  "version": "1.0.0",
+  "description": "Abkdarrk IDE - Advanced Web Development Environment",
   "private": true,
   "scripts": {
     "dev": "next dev",
