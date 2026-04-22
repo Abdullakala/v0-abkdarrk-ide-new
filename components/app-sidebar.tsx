@@ -442,58 +442,73 @@ export function ApplicationShell9() {
         </div>
 
         <div className="flex h-14 shrink-0 items-center justify-around border-t bg-background">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setMobileDrawer("search")}
             className={cn(
-              "flex items-center justify-center rounded-md p-2",
-              mobileDrawer === "search"
-                ? "text-foreground"
-                : "text-muted-foreground",
+              "size-10",
+              mobileDrawer === "search" ? "text-foreground" : "text-muted-foreground",
             )}
           >
             <Search className="size-5" />
-            <span className="sr-only">Search</span>
-          </button>
-          <button
-            type="button"
+            <span className="sr-only">{t("sidebar.search")}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setMobileDrawer("explorer")}
             className={cn(
-              "flex items-center justify-center rounded-md p-2",
-              mobileDrawer === "explorer"
-                ? "text-foreground"
-                : "text-muted-foreground",
+              "size-10",
+              mobileDrawer === "explorer" ? "text-foreground" : "text-muted-foreground",
             )}
           >
             <File className="size-5" />
-            <span className="sr-only">Explorer</span>
-          </button>
-          <button
-            type="button"
+            <span className="sr-only">{t("sidebar.explorer")}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setMobileDrawer("git")}
             className={cn(
-              "flex items-center justify-center rounded-md p-2",
-              mobileDrawer === "git"
-                ? "text-foreground"
-                : "text-muted-foreground",
+              "size-10",
+              mobileDrawer === "git" ? "text-foreground" : "text-muted-foreground",
             )}
           >
             <GitBranch className="size-5" />
-            <span className="sr-only">Source Control</span>
-          </button>
-          <button
-            type="button"
+            <span className="sr-only">{t("sidebar.sourceControl")}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setMobileDrawer("chat")}
             className={cn(
-              "flex items-center justify-center rounded-md p-2",
-              mobileDrawer === "chat"
-                ? "text-foreground"
-                : "text-muted-foreground",
+              "size-10",
+              mobileDrawer === "chat" ? "text-foreground" : "text-muted-foreground",
             )}
           >
             <MessageSquare className="size-5" />
-            <span className="sr-only">Chat</span>
-          </button>
+            <span className="sr-only">{t("chat.title")}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setLanguage(language === "en" ? "ar" : "en")}
+            className="size-10 text-muted-foreground"
+          >
+            <Languages className="size-5" />
+            <span className="sr-only">{t("lang.toggle")}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="size-10 text-muted-foreground"
+          >
+            <Sun className="size-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute size-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">{t("theme.toggle")}</span>
+          </Button>
         </div>
 
         <Drawer
