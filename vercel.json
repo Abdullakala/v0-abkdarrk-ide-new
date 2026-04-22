@@ -3,5 +3,6 @@
   "devCommand": "next dev",
   "outputDirectory": ".next",
   "framework": "nextjs",
-  "nodeVersion": "18.x"
+  "nodeVersion": "18.x",
+  "projectName": "abkdarrk-ide"
 }
